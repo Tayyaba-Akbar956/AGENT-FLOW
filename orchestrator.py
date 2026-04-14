@@ -268,27 +268,31 @@ status: pending
                             plan_exists = (PLANS / f"{needs_action.stem}_plan.md").exists()
                             if not plan_exists:
                                 self.process_file(needs_action)
+                                # Move original file to Pending_Approval for review
+                                dest = PENDING_APPROVAL / needs_action.name
+                                needs_action.rename(dest)
+                                logger.info(f"Moved to Pending_Approval: {needs_action.name}")
                                 self.update_dashboard()  # Update after processing
                 else:
                     # Silent wait for trigger - no log every 2 seconds
                     pass
                 
-                # Check for approved items
+                # Check for approved items (original task files moved to Approved)
                 approved = self.get_approved_items()
                 for item in approved:
                     logger.info(f"Executing approved action: {item.name}")
                     
-                    # Move plan to Done
+                    # Find and move the plan to Done
+                    plan_file = PLANS / f"{item.stem}_plan.md"
+                    if plan_file.exists():
+                        dest = DONE / plan_file.name
+                        plan_file.rename(dest)
+                        logger.info(f"Plan moved to Done: {plan_file.name}")
+                    
+                    # Move original file to Done
                     dest = DONE / item.name
                     item.rename(dest)
-                    logger.info(f"Plan moved to Done: {item.name}")
-                    
-                    # Also move the original file from Needs_Action to Processed
-                    original_file = NEEDS_ACTION / item.name.replace('_plan.md', '.md')
-                    if original_file.exists():
-                        processed_dest = PROCESSED / original_file.name
-                        original_file.rename(processed_dest)
-                        logger.info(f"Original file moved to Processed: {original_file.name}")
+                    logger.info(f"Original file moved to Done: {item.name}")
                     
                     self.log_action("approved_action", item.name, "executed")
                     self.update_dashboard()  # Update dashboard on action
@@ -297,9 +301,19 @@ status: pending
                 rejected = self.get_rejected_items()
                 for item in rejected:
                     logger.info(f"Rejecting action: {item.name}")
+                    
+                    # Find and move the plan to Rejected
+                    plan_file = PLANS / f"{item.stem}_plan.md"
+                    if plan_file.exists():
+                        dest = REJECTED / plan_file.name
+                        plan_file.rename(dest)
+                        logger.info(f"Plan moved to Rejected: {plan_file.name}")
+                    
+                    # Move original file to Rejected
                     dest = REJECTED / item.name
                     item.rename(dest)
-                    logger.info(f"Moved to Rejected: {item.name}")
+                    logger.info(f"Original file moved to Rejected: {item.name}")
+                    
                     self.log_action("rejected_action", item.name, "rejected")
                     self.update_dashboard()  # Update dashboard on action
                 
