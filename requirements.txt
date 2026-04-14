@@ -1,0 +1,11 @@
+# Python dependencies for AI Employee
+
+# Watcher
+watchdog>=3.0.0
+
+# Optional: For future integrations
+# google-api-python-client>=1.12.0  # Gmail API
+# playwright>=1.40.0                # WhatsApp/Web automation
+# python-dotenv>=1.0.0               # Environment variables
+# requests>=2.31.0                   # HTTP requests
+# odoo>=17.0                         # Odoo integration (future)
