@@ -42,3 +42,7 @@ Thumbs.db
 .vault/.trigger
 .vault/.processed_files.json
 vault/Logs/*.log
+credentials.json
+token.json
+linkedin_token.json
+*.json
